@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Boomer Phone</title>
-<meta name="description" content="Toca para abrir Boomer Phone, ya configurada para ti.">
+<meta name="description" content="Toca para abrirla · Tap to open">
 <meta property="og:title" content="Boomer Phone">
-<meta property="og:description" content="Toca para abrirla, ya configurada para ti.">
+<meta property="og:description" content="Toca para abrirla · Tap to open">
 <meta property="og:image" content="https://maxgonzalzman-dev.github.io/boomer/logo.png">
 <style>
 *{box-sizing:border-box}
@@ -34,21 +34,35 @@ p a{color:#0052CC}
 <p id="texto">Un teléfono sencillo, con las fotos de tus personas y botones grandes.</p>
 <section>
 <a class="b" id="abrir" hidden>Abrir Boomer Phone</a>
-<a class="b s" id="instalar" href="BoomerPhone-14.apk" download>Instalar Boomer Phone</a>
+<a class="b s" id="instalar" href="BoomerPhone-16.apk" download>Instalar Boomer Phone</a>
 <div id="ayuda" hidden>
 <ol>
-<li>Abre el archivo descargado y toca <b>Instalar</b>.</li>
+<li id="abre">Abre el archivo descargado y toca <b>Instalar</b>.</li>
 <li id="volver">Vuelve a WhatsApp y toca otra vez el enlace.</li>
 </ol>
 </div>
-<p style="font-size:17px">Versión 2.0</p>
-<p style="font-size:16px"><a href="/condiciones/">Condiciones de uso</a> · <a href="/privacidad/">Privacidad</a><br>Al instalarla aceptas las condiciones. No es un servicio de emergencias. Boomer Phone es independiente de WhatsApp y de Google.</p>
+<p style="font-size:17px"><span id="version">Versión</span> 2.0</p>
+<p id="legal" style="font-size:16px"><a href="/condiciones/">Condiciones de uso</a> · <a href="/privacidad/">Privacidad</a><br>Al instalarla aceptas las condiciones. No es un servicio de emergencias. Boomer Phone es independiente de WhatsApp y de Google.</p>
 <p id="iphone" hidden>Boomer Phone funciona solo en teléfonos Android.</p>
 </section>
 </main>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
+  // El español ya está en la página. En otro idioma se cambia a inglés.
+  const en = !/^(es|ca|gl|eu)\b/i.test(navigator.language || 'es');
+  const say = (es, english) => (en ? english : es);
+  if (en) {
+    document.documentElement.lang = 'en';
+    $('texto').textContent = 'A simple phone, with your people’s photos and big buttons.';
+    $('abrir').textContent = 'Open Boomer Phone';
+    $('instalar').textContent = 'Install Boomer Phone';
+    $('abre').innerHTML = 'Open the downloaded file and tap <b>Install</b>.';
+    $('volver').textContent = 'Go back to WhatsApp and tap the link again.';
+    $('version').textContent = 'Version';
+    $('legal').innerHTML = '<a href="/terms/">Terms of use</a> · <a href="/privacy/">Privacy policy</a><br>By installing it you accept the terms. It is not an emergency service. Boomer Phone is independent of WhatsApp and Google.';
+    $('iphone').textContent = 'Boomer Phone only works on Android phones.';
+  }
   const code = (/[#&]c=([\w-]+)/.exec(location.hash) || [])[1];
   const android = /android/i.test(navigator.userAgent);
   const needsInstall = new URLSearchParams(location.search).has('instalar');
@@ -56,8 +70,10 @@ p a{color:#0052CC}
   $('instalar').addEventListener('click', () => { $('ayuda').hidden = false; });
   if (!code) { $('volver').hidden = true; return; }
 
-  $('titulo').textContent = 'Te configuraron Boomer Phone';
-  $('texto').textContent = android ? 'Está lista para ti. Toca el botón azul.' : 'Abre este enlace en un teléfono Android.';
+  $('titulo').textContent = say('Te configuraron Boomer Phone', 'Boomer Phone was set up for you');
+  $('texto').textContent = android
+    ? say('Está lista para ti. Toca el botón azul.', 'It’s ready for you. Tap the blue button.')
+    : say('Abre este enlace en un teléfono Android.', 'Open this link on an Android phone.');
   if (android) {
     // Si la app no está instalada, el teléfono vuelve a esta página para instalarla.
     const back = location.origin + location.pathname + '?instalar=1#c=' + code + '&v=1';
@@ -67,7 +83,7 @@ p a{color:#0052CC}
   if (needsInstall) {
     $('abrir').hidden = true;
     $('instalar').classList.remove('s');
-    $('texto').textContent = 'Primero hay que instalarla. Toca el botón azul.';
+    $('texto').textContent = say('Primero hay que instalarla. Toca el botón azul.', 'You need to install it first. Tap the blue button.');
     $('ayuda').hidden = false;
   }
   try {
@@ -78,8 +94,10 @@ p a{color:#0052CC}
     const [, relation, from] = JSON.parse(await new Blob(parts).text());
     if (typeof from !== 'string' || !from.trim()) return;
     const name = from.trim().slice(0, 24);
-    const who = ['hijo', 'hija', 'nieto', 'nieta'].includes(relation) ? 'Tu ' + relation + ' ' + name : name;
-    $('titulo').textContent = who + ' te configuró Boomer Phone';
+    const relations = { hijo: 'son', hija: 'daughter', nieto: 'grandson', nieta: 'granddaughter' };
+    const known = Object.hasOwn(relations, relation);
+    const who = known ? say('Tu ' + relation, 'Your ' + relations[relation]) + ' ' + name : name;
+    $('titulo').textContent = who + say(' te configuró Boomer Phone', ' set up Boomer Phone for you');
   } catch { /* Se queda el texto general. */ }
 })();
 </script>
